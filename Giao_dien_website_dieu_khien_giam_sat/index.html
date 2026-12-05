@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Smart Parking</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <section id="loginScreen" class="login-screen">
+    <form id="loginForm" class="login-card">
+      <div class="brand-mark">P</div>
+      <p class="eyebrow">SMART PARKING</p>
+      <h1>Đăng nhập hệ thống</h1>
+      <p class="subtle">Đăng nhập để quản lý bãi gửi xe.</p>
+      <label for="username">Email quản trị</label>
+      <input id="username" name="username" type="email" autocomplete="username" required placeholder="Nhập email đã đăng ký">
+      <label for="password">Mật khẩu</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required placeholder="Nhập mật khẩu">
+      <p id="loginError" class="error-text" role="alert"></p>
+      <button class="btn primary full" type="submit">Đăng nhập</button>
+      <button class="btn outline full" id="registerBtn" type="button">Đăng ký tài khoản</button>
+      <p class="login-hint">Đăng nhập bằng tài khoản Firebase Authentication.</p>
+    </form>
+  </section>
+
+  <div id="appShell" class="app-shell hidden">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand"><div class="brand-mark small-mark">P</div><div><b>Smart Parking</b><small>QUẢN LÝ BÃI XE</small></div></div>
+      <nav class="nav">
+        <button class="nav-item active" data-page="home"><span>⌂</span> Trang chủ</button>
+        <button class="nav-item" data-page="dashboard"><span>▥</span> Dashboard thống kê</button>
+        <button class="nav-item" data-page="cards"><span>▣</span> Quản lí thẻ</button>
+        <button class="nav-item" data-page="history"><span>◷</span> Lịch sử gửi xe</button>
+      </nav>
+      <div class="sidebar-bottom"><span class="online-dot"></span><div><b>Chế độ giao diện</b><small>Dữ liệu lưu trên trình duyệt</small></div></div>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-title"><button id="mobileMenu" class="icon-btn mobile-only" aria-label="Mở menu">☰</button><div><p class="eyebrow">HỆ THỐNG BÃI ĐỖ XE</p><h1 id="pageTitle">Trang chủ</h1></div></div>
+        <div class="topbar-right"><span class="date-chip" id="todayLabel"></span><button id="logoutBtn" class="btn outline">↪ Đăng xuất</button></div>
+      </header>
+
+      <section id="page-home" class="page active">
+        <p id="recoveryNotice" class="panel" role="status" hidden></p>
+        <div class="page-heading"><div><h2>Trung tâm điều khiển</h2><p>Giám sát camera, barrier và tình trạng bãi xe.</p></div><div class="free-pill"><span class="online-dot"></span><span id="homeFreeCount">0 chỗ trống</span></div></div>
+        <div class="camera-grid">
+          <article class="camera-card" data-camera-card="in">
+            <div class="camera-top"><div><span class="camera-label">CAMERA IN</span><h3>Camera cổng vào</h3></div><span class="camera-status" id="camInStatus"><i></i> Chưa kết nối</span></div>
+            <div class="camera-view" id="camInView"><div class="camera-placeholder"><div class="camera-icon">▣</div><b>CAM IN</b><span>Chọn camera rồi nhấn Kết nối</span><small>Trình duyệt cần quyền truy cập camera</small></div><video id="camInVideo" autoplay playsinline muted hidden></video></div>
+            <div class="camera-picker">
+              <label for="camInSelect">Thiết bị camera</label>
+              <select id="camInSelect"><option value="">Nhấn “Tìm camera” để quét</option></select>
+              <div class="camera-actions">
+                <button class="btn outline small" id="camInRefresh" type="button">Tìm camera</button>
+                <button class="btn primary small" id="camInConnect" type="button">Kết nối</button>
+                <button class="btn outline small" id="camInDisconnect" type="button" disabled>Ngắt</button>
+              </div>
+              <p id="camInHelp" class="camera-help">Chưa có camera được chọn.</p>
+            </div>
+            <div class="barrier-control"><div><b>Barrier IN</b><span id="inBarrierState" class="state-pill unknown" role="status">Chờ ESP32</span></div><div class="button-pair"><button id="inOpen" disabled class="btn primary">Mở barrier</button><button id="inClose" disabled class="btn outline">Đóng barrier</button></div></div>
+          </article>
+
+          <article class="camera-card" data-camera-card="out">
+            <div class="camera-top"><div><span class="camera-label">CAMERA OUT</span><h3>Camera cổng ra</h3></div><span class="camera-status" id="camOutStatus"><i></i> Chưa kết nối</span></div>
+            <div class="camera-view" id="camOutView"><div class="camera-placeholder"><div class="camera-icon">▣</div><b>CAM OUT</b><span>Chọn camera rồi nhấn Kết nối</span><small>Trình duyệt cần quyền truy cập camera</small></div><video id="camOutVideo" autoplay playsinline muted hidden></video></div>
+            <div class="camera-picker">
+              <label for="camOutSelect">Thiết bị camera</label>
+              <select id="camOutSelect"><option value="">Nhấn “Tìm camera” để quét</option></select>
+              <div class="camera-actions">
+                <button class="btn outline small" id="camOutRefresh" type="button">Tìm camera</button>
+                <button class="btn primary small" id="camOutConnect" type="button">Kết nối</button>
+                <button class="btn outline small" id="camOutDisconnect" type="button" disabled>Ngắt</button>
+              </div>
+              <p id="camOutHelp" class="camera-help">Chưa có camera được chọn.</p>
+            </div>
+            <div class="barrier-control"><div><b>Barrier OUT</b><span id="outBarrierState" class="state-pill unknown" role="status">Chờ ESP32</span></div><div class="button-pair"><button id="outOpen" disabled class="btn primary">Mở barrier</button><button id="outClose" disabled class="btn outline">Đóng barrier</button></div></div>
+          </article>
+        </div>
+        <div class="home-bottom-grid">
+          <article class="panel occupancy-panel"><div class="panel-head"><div><h3>Tình trạng bãi xe</h3><p>Số chỗ trống theo sức chứa hiện tại</p></div><span class="big-number" id="homeFreeBig">0</span></div><div class="occupancy-track"><div id="occupancyFill"></div></div><div class="occupancy-legend"><span><i class="dot occupied-dot"></i> Lượt đã duyệt <b id="homeOccupiedCount">0</b></span><span><i class="dot free-dot"></i> Còn trống <b id="homeFreeCount2">0</b></span></div><div class="capacity-setting"><label for="capacityInput">Tổng số chỗ</label><input id="capacityInput" type="number" min="1" max="4" value="4"><button id="saveCapacity" class="btn outline small">Cập nhật</button></div></article>
+          <article class="panel"><div class="panel-head"><div><h3>4 lượt xe gần nhất</h3><p>Vào / ra mới nhất</p></div><button class="text-link" data-goto="history">Xem lịch sử →</button></div><div class="table-wrap"><table><thead><tr><th>BIỂN SỐ</th><th>HOẠT ĐỘNG</th><th>THỜI GIAN</th></tr></thead><tbody id="recentRows"><tr><td colspan="3" class="empty-cell">Chưa có dữ liệu xe.</td></tr></tbody></table></div></article>
+        </div>
+        <article class="panel parking-slots">
+          <div class="panel-head"><div><h3>Trạng thái vị trí đỗ</h3></div></div>
+          <div class="parking-slots-grid">
+            <div class="parking-slot" data-state="unknown"><b>P1</b><span id="slot1Status">Chờ cảm biến</span></div>
+            <div class="parking-slot" data-state="unknown"><b>P2</b><span id="slot2Status">Chờ cảm biến</span></div>
+            <div class="parking-slot" data-state="unknown"><b>P3</b><span id="slot3Status">Chờ cảm biến</span></div>
+            <div class="parking-slot" data-state="unknown"><b>P4</b><span id="slot4Status">Chờ cảm biến</span></div>
+          </div>
+        </article>
+      </section>
+
+      <section id="page-dashboard" class="page">
+        <div class="page-heading"><div><h2>Dashboard thống kê</h2><p>Thống kê dựa trên dữ liệu lịch sử hiện có.</p></div></div>
+        <div class="stats-grid">
+          <article class="stat-card"><span class="stat-label">Số xe trong bãi</span><strong id="statInside">0</strong><span class="stat-note">Xe đang gửi</span></article>
+          <article class="stat-card"><span class="stat-label">Số chỗ còn trống</span><strong id="statFree">4</strong><span class="stat-note">Chỗ chưa sử dụng</span></article>
+          <article class="stat-card"><span class="stat-label">Số lượt xe đã vào</span><strong id="statIn">0</strong><span class="stat-note">Tổng lượt vào đã ghi nhận</span></article>
+          <article class="stat-card"><span class="stat-label">Số lượt xe đã ra</span><strong id="statOut">0</strong><span class="stat-note">Tổng lượt ra đã ghi nhận</span></article>
+          <article class="stat-card"><span class="stat-label">Xe khách vào hôm nay</span><strong id="statGuestToday">0</strong><span class="stat-note">Lượt vào của khách</span></article>
+        </div>
+        <div class="charts-grid"><article class="panel chart-panel"><div class="panel-head"><div><h3>Lượt vào / ra theo ngày</h3><p>Thống kê theo ngày từ dữ liệu lịch sử</p></div></div><div class="chart-wrap"><canvas id="movementChart"></canvas></div></article><article class="panel chart-panel"><div class="panel-head"><div><h3>Cơ cấu lượt xe</h3><p>Phân loại cư dân và khách</p></div></div><div class="chart-wrap doughnut-wrap"><canvas id="typeChart"></canvas></div></article></div>
+      </section>
+
+      <section id="page-cards" class="page">
+        <div class="page-heading"><div><h2>Quản lí thẻ</h2><p>Thêm, sửa, khóa hoặc xóa thẻ gửi xe.</p></div><button id="scanCardBtn" class="btn outline">▣ Quét thẻ</button></div>
+        <article class="panel form-panel"><div class="panel-head"><div><h3>Nhập thông tin thẻ</h3><p>UID và biển số phải là duy nhất.</p></div></div><form id="cardForm" class="card-form">
+          <div class="field"><label for="cardUid">UID thẻ</label><input id="cardUid" required placeholder="Ví dụ: A1B2C3D4"></div>
+          <div class="field"><label for="cardName">Tên thẻ</label><input id="cardName" required placeholder="Tên chủ thẻ"></div>
+          <div class="field"><label for="cardPlate">Biển số xe</label><input id="cardPlate" required placeholder="Ví dụ: 29A-123.45"></div>
+          <div class="field"><label for="cardType">Phân loại</label><select id="cardType"><option value="resident">Cư dân</option><option value="guest">Khách</option></select></div>
+          <button type="submit" class="btn primary">＋ Thêm thẻ</button>
+        </form><p id="cardFormMessage" class="form-message" aria-live="polite"></p></article>
+        <article class="panel table-panel"><div class="panel-head"><div><h3>Danh sách thẻ</h3><p id="cardCountLabel">0 thẻ</p></div><div class="search-control"><input id="cardSearch" placeholder="Tìm UID, tên hoặc biển số"></div></div><div class="table-wrap"><table><thead><tr><th>TÊN</th><th>UID</th><th>BIỂN SỐ</th><th>PHÂN LOẠI</th><th>TRẠNG THÁI</th><th>THAO TÁC</th></tr></thead><tbody id="cardRows"><tr><td colspan="6" class="empty-cell">Chưa có thẻ nào. Hãy thêm thẻ mới.</td></tr></tbody></table></div></article>
+      </section>
+
+      <section id="page-history" class="page">
+        <div class="page-heading"><div><h2>Lịch sử gửi xe</h2><p>Thời gian vào/ra, thời lượng gửi và thanh toán.</p></div><div class="history-tools"><input id="historySearch" placeholder="Tìm UID, tên, biển số"><button id="exportHistory" class="btn outline">Xuất CSV</button></div></div>
+        <article class="panel table-panel"><div class="table-wrap"><table class="history-table"><thead><tr><th>STT</th><th>UID</th><th>TÊN</th><th>BIỂN SỐ</th><th>PHÂN LOẠI</th><th>THỜI GIAN VÀO</th><th>THỜI GIAN RA</th><th>THỜI LƯỢNG GỬI</th><th>THANH TOÁN</th></tr></thead><tbody id="historyRows"><tr><td colspan="9" class="empty-cell">Chưa có lịch sử gửi xe.</td></tr></tbody></table></div></article>
+        <p class="table-note">Xe chưa rời bãi sẽ hiển thị “Đợi cập nhật” ở thời gian ra và thời lượng gửi. Thẻ khách được tự động xóa khỏi danh sách thẻ sau khi xác nhận xe đã ra.</p>
+      </section>
+    </main>
+  </div>
+
+  <div id="modalBackdrop" class="modal-backdrop hidden">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal-x" id="modalX" aria-label="Đóng">×</button><div id="modalContent"></div>
+    </section>
+  </div>
+  
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyCC6z6jk-5ift1UEmQdJ6Gag5LIVlkCCew",
+      authDomain: "smart-parking-78632.firebaseapp.com",
+      databaseURL: "https://smart-parking-78632-default-rtdb.firebaseio.com",
+      projectId: "smart-parking-78632",
+      storageBucket: "smart-parking-78632.firebasestorage.app",
+      messagingSenderId: "98545548622",
+      appId: "1:98545548622:web:701032ba5244f81d84321f",
+      measurementId: "G-1E479W452Q"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+  </script>
+
+  <script src="app.js?v=approval"></script>
+</body>
+</html>
