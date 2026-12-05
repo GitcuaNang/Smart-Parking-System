@@ -1,6 +1,7 @@
-numpy
-opencv-python
+fastapi
+uvicorn
+python-multipart
+numpy<2
+opencv-python-headless
 ultralytics
 easyocr
-openpyxl
-firebase-admin
