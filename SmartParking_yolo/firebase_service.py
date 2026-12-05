@@ -8,8 +8,7 @@ from firebase_admin import credentials, db
 
 
 # ===== CAU HINH FIREBASE =====
-BASE_DIR = Path(r"D:\SmartParking")
-
+BASE_DIR = Path(__file__).resolve().parent
 SERVICE_ACCOUNT_FILE = BASE_DIR / "serviceAccountKey.json"
 
 # Thay bằng Database URL trong Firebase Console.
